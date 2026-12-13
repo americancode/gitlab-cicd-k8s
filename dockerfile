@@ -8,7 +8,10 @@
 # CVE-2026-56855 and CVE-2026-78662. Remove this stage when upstream ships
 # a helm-diff release containing the patched dependencies. Its golang.org/x/net
 # v0.57.0 dependency also has HIGH findings CVE-2026-78661 and CVE-2026-78669.
-FROM golang:1.27.5-alpine AS tools-builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS tools-builder
+
+ARG TARGETOS
+ARG TARGETARCH
 
 ARG HELM_DIFF_VERSION=3.15.15
 ARG HELM_VERSION=4.3.2
@@ -19,7 +22,7 @@ RUN git clone --depth 1 --branch "v${HELM_DIFF_VERSION}" https://github.com/data
     go mod edit -require=golang.org/x/crypto@v0.56.0 && \
     go mod edit -require=golang.org/x/net@v0.62.0 && \
     go mod tidy && \
-    CGO_ENABLED=0 go build -trimpath \
+    GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" CGO_ENABLED=0 go build -trimpath \
     -ldflags="-X github.com/databus23/helm-diff/v3/cmd.Version=${HELM_DIFF_VERSION}" \
     -o /out/diff
 
@@ -30,7 +33,7 @@ WORKDIR /src/helm
 RUN git clone --depth 1 --branch "v${HELM_VERSION}" https://github.com/helm/helm.git . && \
     go mod edit -require=golang.org/x/crypto@v0.56.0 && \
     go mod tidy
-RUN CGO_ENABLED=0 go build -mod=mod -trimpath -o /out/helm ./cmd/helm
+RUN GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" CGO_ENABLED=0 go build -mod=mod -trimpath -o /out/helm ./cmd/helm
 
 FROM alpine:3.25.0
 
