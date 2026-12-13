@@ -6,7 +6,8 @@
 # CVE-2026-56862.
 # The MEDIUM SSH findings are from golang.org/x/crypto v0.55.0:
 # CVE-2026-56855 and CVE-2026-78662. Remove this stage when upstream ships
-# a helm-diff release containing the patched dependencies.
+# a helm-diff release containing the patched dependencies. Its golang.org/x/net
+# v0.57.0 dependency also has HIGH findings CVE-2026-78661 and CVE-2026-78669.
 FROM golang:1.27.5-alpine AS tools-builder
 
 ARG HELM_DIFF_VERSION=3.15.15
@@ -16,6 +17,7 @@ RUN apk add --no-cache git
 WORKDIR /src/helm-diff
 RUN git clone --depth 1 --branch "v${HELM_DIFF_VERSION}" https://github.com/databus23/helm-diff.git . && \
     go mod edit -require=golang.org/x/crypto@v0.56.0 && \
+    go mod edit -require=golang.org/x/net@v0.62.0 && \
     go mod tidy && \
     CGO_ENABLED=0 go build -trimpath \
     -ldflags="-X github.com/databus23/helm-diff/v3/cmd.Version=${HELM_DIFF_VERSION}" \
