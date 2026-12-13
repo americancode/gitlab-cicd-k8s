@@ -7,10 +7,10 @@
 # The MEDIUM SSH findings are from golang.org/x/crypto v0.55.0:
 # CVE-2026-56855 and CVE-2026-78662. Remove this stage when upstream ships
 # a helm-diff release containing the patched dependencies.
-FROM golang:1.27.1-alpine AS tools-builder
+FROM golang:1.27.5-alpine AS tools-builder
 
-ARG HELM_DIFF_VERSION=3.15.13
-ARG HELM_VERSION=4.3.0
+ARG HELM_DIFF_VERSION=3.15.15
+ARG HELM_VERSION=4.3.2
 
 RUN apk add --no-cache git
 WORKDIR /src/helm-diff
@@ -30,7 +30,7 @@ RUN git clone --depth 1 --branch "v${HELM_VERSION}" https://github.com/helm/helm
     go mod tidy
 RUN CGO_ENABLED=0 go build -mod=mod -trimpath -o /out/helm ./cmd/helm
 
-FROM alpine:3.24.2
+FROM alpine:3.25.0
 
 ARG TARGETARCH
 
@@ -50,9 +50,9 @@ RUN chown -R alpine:alpine /usr/local/share/ca-certificates && \
     chmod 755 /etc/ssl/certs && \
     chmod 755 /usr/sbin/update-ca-certificates
 
-ENV KUBECTL_VERSION="1.37.0" \
-    HELM_VERSION="4.3.0" \
-    HELM_DIFF_VERSION="3.15.13"
+ENV KUBECTL_VERSION="1.37.4" \
+    HELM_VERSION="4.3.2" \
+    HELM_DIFF_VERSION="3.15.15"
 
 # Install kubectl with checksum verification
 RUN case "${TARGETARCH}" in \
